@@ -95,7 +95,7 @@ app.post("/api/projects/:id/approve", (req, res) => {
 
 
 
-// Kling 4.5 Preview integration. API credentials stay server-side in Render.
+// Kling 4.0 Flash integration. API credentials stay server-side in Render.
 const KLING_BASE_URL = "https://api-singapore.klingai.com";
 
 app.post("/api/kling/video", async (req, res) => {
@@ -105,17 +105,17 @@ app.post("/api/kling/video", async (req, res) => {
   const prompt = String(req.body.prompt || "").trim().slice(0, 20000);
   const duration = Number(req.body.duration || 5);
   const aspectRatio = String(req.body.aspect_ratio || "9:16");
-  const resolution = String(req.body.resolution || "1080p");
+  const resolution = String(req.body.resolution || "720p");
   const allowedRatios = new Set(["9:16", "16:9", "1:1", "4:3", "3:4", "21:9", "adaptive"]);
   if (prompt.length < 10) return res.status(400).json({ error: "Kirjoita vähintään 10 merkin videokuvaus." });
   if (!Number.isInteger(duration) || duration < 3 || duration > 45) {
     return res.status(400).json({ error: "Keston pitää olla 3–45 sekuntia." });
   }
   if (!allowedRatios.has(aspectRatio)) return res.status(400).json({ error: "Kuvasuhde ei ole tuettu." });
-  if (!["480p", "1080p"].includes(resolution)) return res.status(400).json({ error: "Resoluutio ei ole tuettu." });
+  if (resolution !== "720p") return res.status(400).json({ error: "Kling 4.0 Flash tukee tässä integraatiossa vain 720p-laatua." });
 
   try {
-    const upstream = await fetch(KLING_BASE_URL + "/text-to-video/kling-4.5-preview", {
+    const upstream = await fetch(KLING_BASE_URL + "/text-to-video/kling-4.0-flash", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + process.env.KLING_API_KEY,
