@@ -24,5 +24,78 @@
 </section>
 <section class="bottomline"><div><b>●</b> All nine agent roles are configured in the dashboard.</div><span>LIVE EXECUTION NOT YET CONNECTED</span></section>
 </main>
-<footer><span>AI VIDEO EMPIRE</span><span>BUILD 2.0 · CREATOR COMMAND CENTER</span></footer>
+
+<section id="klingStudio" style="margin:28px 0;padding:22px;border:1px solid #285b45;border-radius:16px;background:#09130f;color:#eafff2">
+  <p class="eyebrow">KLING 4.5 PREVIEW · VIDEO ENGINE</p>
+  <h2 style="margin:8px 0">KLING VIDEO TEST</h2>
+  <p style="color:#9eb9aa">Luo videotehtävä Klingissä. Generointi voi kuluttaa Kling-tilisi saldoa. Tehtävä käynnistyy vasta painikkeesta.</p>
+  <label for="klingPrompt" style="display:block;margin:16px 0 6px">Videon kuvaus</label>
+  <textarea id="klingPrompt" rows="5" style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px;background:#101e18;color:#fff;border:1px solid #426b56">Vertical 9:16, 5-second gritty Finnish adult animated comedy scene in a Helsinki neighborhood park. Two original middle-aged cartoon characters argue beside a park bench. One broke, overconfident man in a red-and-white cap and green jacket nervously scratches his head; his tough blonde partner in a leopard-print top glares at him and gestures angrily. Expressive faces, clear mouth movement, natural body gestures, handheld comedy camera, detailed consistent character design, no subtitles, no logos.</textarea>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <label style="font-size:13px">Kesto
+      <select id="klingDuration" style="display:block;padding:10px;background:#101e18;color:white;border:1px solid #426b56;border-radius:8px"><option value="5">5 sekuntia</option><option value="10">10 sekuntia</option><option value="15">15 sekuntia</option></select>
+    </label>
+    <label style="font-size:13px">Kuvasuhde
+      <select id="klingRatio" style="display:block;padding:10px;background:#101e18;color:white;border:1px solid #426b56;border-radius:8px"><option value="9:16">9:16 pysty</option><option value="16:9">16:9 vaaka</option><option value="1:1">1:1 neliö</option></select>
+    </label>
+    <label style="font-size:13px">Laatu
+      <select id="klingResolution" style="display:block;padding:10px;background:#101e18;color:white;border:1px solid #426b56;border-radius:8px"><option value="1080p">1080p</option><option value="480p">480p luonnos</option></select>
+    </label>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+    <button id="klingGenerate" class="new-video" type="button">GENERATE KLING VIDEO</button>
+    <button id="klingCheck" type="button" style="padding:12px 16px;border:1px solid #426b56;border-radius:8px;background:#14251c;color:#fff">CHECK TASK STATUS</button>
+  </div>
+  <p id="klingStatus" role="status" aria-live="polite" style="margin-top:14px;color:#b7d7c4">Valmis. API-yhteys tarkistetaan palvelimelta, kun aloitat tehtävän.</p>
+  <p id="klingTask" style="font-size:12px;color:#82998b;word-break:break-all"></p>
+  <video id="klingResult" controls playsinline style="display:none;width:100%;max-width:480px;margin-top:12px;border-radius:12px"></video>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let currentTaskId = "";
+  $("klingGenerate").addEventListener("click", async () => {
+    const prompt = $("klingPrompt").value.trim();
+    if (!prompt) { $("klingStatus").textContent = "Kirjoita ensin videon kuvaus."; return; }
+    if (!confirm("Käynnistetäänkö Kling-videon generointi? Se voi kuluttaa Kling-tilisi saldoa.")) return;
+    $("klingGenerate").disabled = true;
+    $("klingStatus").textContent = "Lähetetään videotehtävää Klingiin…";
+    $("klingResult").style.display = "none";
+    try {
+      const response = await fetch("/api/kling/video", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({prompt, duration:Number($("klingDuration").value), aspect_ratio:$("klingRatio").value, resolution:$("klingResolution").value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Videotehtävän lähetys epäonnistui.");
+      currentTaskId = data.taskId;
+      $("klingTask").textContent = "Task ID: " + currentTaskId;
+      $("klingStatus").textContent = "Kling vastaanotti tehtävän. Tila: " + data.status + ". Paina CHECK TASK STATUS myöhemmin.";
+    } catch (error) {
+      $("klingStatus").textContent = "Virhe: " + error.message;
+    } finally {
+      $("klingGenerate").disabled = false;
+    }
+  });
+  $("klingCheck").addEventListener("click", async () => {
+    if (!currentTaskId) { $("klingStatus").textContent = "Luo ensin videotehtävä tässä näkymässä."; return; }
+    $("klingStatus").textContent = "Haetaan Kling-tehtävän tilaa…";
+    try {
+      const response = await fetch("/api/kling/tasks/" + encodeURIComponent(currentTaskId));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Tehtävän tilan haku epäonnistui.");
+      $("klingStatus").textContent = "Tehtävän tila: " + data.status + (data.message ? " — " + data.message : "");
+      const video = (data.outputs || []).find(output => output.type === "video" && output.url);
+      if (video) {
+        $("klingResult").src = video.url;
+        $("klingResult").style.display = "block";
+        $("klingStatus").textContent += " Video on valmis.";
+      }
+    } catch (error) {
+      $("klingStatus").textContent = "Virhe: " + error.message;
+    }
+  });
+})();
+</script>
+\n<footer><span>AI VIDEO EMPIRE</span><span>BUILD 2.0 · CREATOR COMMAND CENTER</span></footer>
 </body></html>
