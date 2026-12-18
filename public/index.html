@@ -53,6 +53,8 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const openStudio = $("openStudio");
+  if (openStudio) openStudio.addEventListener("click", () => $("klingStudio").scrollIntoView({ behavior: "smooth", block: "start" }));
   let currentTaskId = "";
   $("klingGenerate").addEventListener("click", async () => {
     const prompt = $("klingPrompt").value.trim();
