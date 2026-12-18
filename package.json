@@ -1,0 +1,16 @@
+{
+  "name": "ai-video-empire",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Video Empire orchestration dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
