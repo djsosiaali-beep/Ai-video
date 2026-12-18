@@ -22,6 +22,7 @@ app.get("/api/status", (_req, res) => {
     mode: "content-studio",
     publishing: "manual approval required",
     aiConfigured: Boolean(process.env.OPENAI_API_KEY),
+    klingConfigured: Boolean(process.env.KLING_API_KEY),
     agents: agents.map(name => ({ name, status: "ready" })),
     projects: projects.size
   });
@@ -92,4 +93,95 @@ app.post("/api/projects/:id/approve", (req, res) => {
   res.json(project);
 });
 
-app.listen(PORT, () => console.log("AI VIDEO EMPIRE listening on port " + PORT));
+
+
+// Kling 4.5 Preview integration. API credentials stay server-side in Render.
+const KLING_BASE_URL = "https://api-singapore.klingai.com";
+
+app.post("/api/kling/video", async (req, res) => {
+  if (!process.env.KLING_API_KEY) {
+    return res.status(503).json({ error: "KLING_API_KEY puuttuu Renderin Environment-asetuksista." });
+  }
+  const prompt = String(req.body.prompt || "").trim().slice(0, 20000);
+  const duration = Number(req.body.duration || 5);
+  const aspectRatio = String(req.body.aspect_ratio || "9:16");
+  const resolution = String(req.body.resolution || "1080p");
+  const allowedRatios = new Set(["9:16", "16:9", "1:1", "4:3", "3:4", "21:9", "adaptive"]);
+  if (prompt.length < 10) return res.status(400).json({ error: "Kirjoita vähintään 10 merkin videokuvaus." });
+  if (!Number.isInteger(duration) || duration < 3 || duration > 45) {
+    return res.status(400).json({ error: "Keston pitää olla 3–45 sekuntia." });
+  }
+  if (!allowedRatios.has(aspectRatio)) return res.status(400).json({ error: "Kuvasuhde ei ole tuettu." });
+  if (!["480p", "1080p"].includes(resolution)) return res.status(400).json({ error: "Resoluutio ei ole tuettu." });
+
+  try {
+    const upstream = await fetch(KLING_BASE_URL + "/text-to-video/kling-4.5-preview", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + process.env.KLING_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt,
+        settings: { duration, resolution, aspect_ratio: aspectRatio },
+        options: { watermark_info: { enabled: false } }
+      })
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || data.code !== 0 || !data.data?.id) {
+      console.error("Kling create task failed:", upstream.status, data.message || data.code || "Unknown error");
+      return res.status(upstream.status >= 400 ? upstream.status : 502).json({
+        error: data.message || "Kling ei hyväksynyt videotehtävää. Tarkista API-avaimen oikeudet ja Kling-tilin saldo."
+      });
+    }
+    res.status(202).json({
+      taskId: data.data.id,
+      status: data.data.status,
+      message: "Kling vastaanotti videotehtävän. Tarkista tila tehtävätunnuksella."
+    });
+  } catch (error) {
+    console.error("Kling request error:", error.message);
+    res.status(502).json({ error: "Yhteys Klingiin epäonnistui. Yritä myöhemmin uudelleen." });
+  }
+});
+
+app.get("/api/kling/tasks/:id", async (req, res) => {
+  if (!process.env.KLING_API_KEY) {
+    return res.status(503).json({ error: "KLING_API_KEY puuttuu Renderin Environment-asetuksista." });
+  }
+  const taskId = String(req.params.id || "").trim();
+  if (!/^[a-zA-Z0-9_-]{5,100}$/.test(taskId)) {
+    return res.status(400).json({ error: "Virheellinen Kling-tehtävätunnus." });
+  }
+  try {
+    const upstream = await fetch(KLING_BASE_URL + "/tasks?task_ids=" + encodeURIComponent(taskId), {
+      headers: {
+        "Authorization": "Bearer " + process.env.KLING_API_KEY,
+        "Content-Type": "application/json"
+      }
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || data.code !== 0) {
+      console.error("Kling task query failed:", upstream.status, data.message || data.code || "Unknown error");
+      return res.status(upstream.status >= 400 ? upstream.status : 502).json({
+        error: data.message || "Kling-tehtävän tilan haku epäonnistui."
+      });
+    }
+    const task = Array.isArray(data.data) ? data.data[0] : null;
+    if (!task) return res.status(404).json({ error: "Kling-tehtävää ei löytynyt." });
+    res.json({
+      taskId: task.id,
+      status: task.status,
+      message: task.message || "",
+      outputs: (task.outputs || []).map(output => ({
+        type: output.type,
+        url: output.url,
+        duration: output.duration
+      }))
+    });
+  } catch (error) {
+    console.error("Kling task query error:", error.message);
+    res.status(502).json({ error: "Yhteys Klingiin epäonnistui tehtävän tilaa haettaessa." });
+  }
+});
+\napp.listen(PORT, () => console.log("AI VIDEO EMPIRE listening on port " + PORT));
