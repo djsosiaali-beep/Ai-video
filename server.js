@@ -184,4 +184,5 @@ app.get("/api/kling/tasks/:id", async (req, res) => {
     res.status(502).json({ error: "Yhteys Klingiin epäonnistui tehtävän tilaa haettaessa." });
   }
 });
-\napp.listen(PORT, () => console.log("AI VIDEO EMPIRE listening on port " + PORT));
+
+app.listen(PORT, () => console.log("AI VIDEO EMPIRE listening on port " + PORT));
