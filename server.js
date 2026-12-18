@@ -108,8 +108,8 @@ app.post("/api/kling/video", async (req, res) => {
   const resolution = String(req.body.resolution || "720p");
   const allowedRatios = new Set(["9:16", "16:9", "1:1", "4:3", "3:4", "21:9", "adaptive"]);
   if (prompt.length < 10) return res.status(400).json({ error: "Kirjoita vähintään 10 merkin videokuvaus." });
-  if (!Number.isInteger(duration) || duration < 3 || duration > 45) {
-    return res.status(400).json({ error: "Keston pitää olla 3–45 sekuntia." });
+  if (!Number.isInteger(duration) || duration < 3 || duration > 20) {
+    return res.status(400).json({ error: "Kling 4.0 Flash tukee 3–20 sekunnin videoita." });
   }
   if (!allowedRatios.has(aspectRatio)) return res.status(400).json({ error: "Kuvasuhde ei ole tuettu." });
   if (resolution !== "720p") return res.status(400).json({ error: "Kling 4.0 Flash tukee tässä integraatiossa vain 720p-laatua." });
