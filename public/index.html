@@ -25,6 +25,36 @@
 <section class="bottomline"><div><b>●</b> All nine agent roles are configured in the dashboard.</div><span>LIVE EXECUTION NOT YET CONNECTED</span></section>
 </main>
 
+<section id="rappioEpisode" style="margin:28px 0;padding:22px;border:1px solid #6b4c29;border-radius:16px;background:#17110b;color:#fff4df">
+  <p class="eyebrow">ORIGINAL FINNISH CARTOON SERIES · EPISODE 01</p>
+  <h2 style="margin:8px 0">RAPPIO ELÄMÄÄ — VELAT MAKSUUN!</h2>
+  <p style="color:#d5c3a5">45–60 sekunnin jakso · 4 × enintään 15 sekunnin kohtausta · Koivukylä → velkojen perintä → Alepa</p>
+  <div style="padding:14px;background:#241a10;border-radius:10px;line-height:1.55">
+    <strong>Virallinen hahmokaarti</strong>
+    <p style="margin:6px 0 0">Pena · Ritva · Make · Riitta · Jaska · Nestori</p>
+    <p style="margin:8px 0 0;color:#d5c3a5">Käytä vain käyttäjän omia hahmoreferenssejä, olemassa olevia ääniä, liikemalleja ja persoonallisuuksia. Älä keksi tai korvaa hahmoja. Nestori on iso amerikanbulldoggi: laahustaa hihnassa, pysähtelee, nuuhkii ja haistelee. Se haluaa saada velat perittyä, jotta sille ostetaan Alepasta maksalaatikkoa.</p>
+  </div>
+  <h3 style="margin:18px 0 8px">Koko jakson käsikirjoitus</h3>
+  <div style="line-height:1.6;color:#f1e4ce">
+    <p><b>Kohtaus 1 — Koivukylän piha.</b> Porukka kokoontuu ja lähtee hakemaan saatavia. Pena: “No niin, tänään haetaan ne rahat, jotka meille ollaan velkaa!” Jaska: “Kunhan tällä kertaa joku oikeasti maksaa.” Nestori seisoo hihnassa ja nuuhkii maata.</p>
+    <p><b>Kohtaus 2 — Matkalla velallisen luo.</b> Muut etenevät, mutta Nestori laahustaa perässä, pysähtyy haistelemaan ja jää jälkeen. Pena: “Nestori, nyt vähän vauhtia!” Nestori katsoo rauhallisesti eikä kiirehdi. Make: “Se tekee taustatyötä. Haistaa missä rahat ovat.”</p>
+    <p><b>Kohtaus 3 — Velkoja perimässä.</b> Porukka pyytää velkoja takaisin. Riitta: “Me tultiin hakemaan ne rahat, jotka luvattiin maksaa.” Velallinen maksaa sen minkä pystyy. Jaska: “No, edes jotain. Nyt saadaan ehkä koiran ruoka.” Nestori havahtuu sanaan “ruoka”.</p>
+    <p><b>Kohtaus 4 — Alepa.</b> Porukka suuntaa Alepaan ostamaan Nestorille maksalaatikkoa. Nestori alkaa viimein näyttää kiireen merkkejä ja vetää hihnasta kohti ovea. Riitta: “Lisää kaljaa ja tupakkaa!” Jaska: “Ensin koiralle maksalaatikko.” Nestori päästää päättäväisen haukahduksen. Loppukuva: Nestori maksalaatikkopakkauksen vieressä, tyytyväisenä. Teksti: “VELAT MAKSUUN — NESTORI SAI MAKSALAATIKKONSA.”</p>
+  </div>
+  <div style="margin-top:16px;padding:12px;border:1px solid #8a6537;border-radius:10px">
+    <strong>Valitse kohtaus ja siirrä sen Kling-kuvaus videostudioon</strong>
+    <select id="rappioSceneSelect" style="display:block;width:100%;margin:8px 0;padding:12px;background:#101e18;color:white;border:1px solid #8a6537;border-radius:8px">
+      <option value="0">1/4 — Lähtö Koivukylästä</option>
+      <option value="1">2/4 — Nestori laahustaa perässä</option>
+      <option value="2">3/4 — Velkojen perintä</option>
+      <option value="3">4/4 — Alepa ja maksalaatikko</option>
+    </select>
+    <button id="loadRappioScene" type="button" class="new-video">LATAA KOHTAUS KLING-STUDIOON</button>
+    <p id="rappioLoadStatus" style="margin:10px 0 0;color:#d5c3a5">Kohtaus ladataan Kling-kuvauskenttään. Generointi ei käynnisty tästä painikkeesta.</p>
+  </div>
+  <p style="margin:14px 0 0;color:#e3bd7a;font-size:13px"><b>Tuotantohuomio:</b> nykyinen Kling-integraatio lähettää tekstikehotteen (text-to-video), eikä vielä liitä hahmojen kuvia API-pyyntöön. Siksi se ei yksin takaa täsmälleen samoja piirroshahmoja. Generointia ei käynnistetä automaattisesti eikä krediittejä kuluteta tämän jakson tallentamisesta.</p>
+</section>
+
 <section id="klingStudio" style="margin:28px 0;padding:22px;border:1px solid #285b45;border-radius:16px;background:#09130f;color:#eafff2">
   <p class="eyebrow">KLING 4.0 FLASH · VIDEO ENGINE</p>
   <h2 style="margin:8px 0">KLING VIDEO TEST</h2>
@@ -111,4 +141,29 @@ VOICE AND PERFORMANCE: Use original Finnish comic character voices, not an imita
 })();
 </script>
 \n<footer><span>AI VIDEO EMPIRE</span><span>BUILD 2.0 · CREATOR COMMAND CENTER</span></footer>
+
+<script>
+(() => {
+  const prompts = [
+    "15-second vertical 9:16 scene, 720p. Original hand-drawn Rappio Elämää cartoon world, matching the user's established cartoon reference style. Show the SAME six established characters only: Pena, Ritva, Make, Riitta, Jaska and Nestori. Do not redesign, replace, add or omit characters. In a Koivukylä Finnish apartment-block courtyard, the group gets ready to go collect money owed to them. Nestori is a LARGE American Bulldog on a leash, not a small dog. Keep the existing official character designs, voices and personalities; do not invent new designs. Finnish dialogue: Pena: 'No niin, tänään haetaan ne rahat, jotka meille ollaan velkaa!' Jaska: 'Kunhan tällä kertaa joku oikeasti maksaa.' Nestori sniffs the ground. Expressive hand-drawn animation, clear staging, no photorealism, no extra text.",
+    "15-second vertical 9:16 scene, 720p. Same original hand-drawn Rappio Elämää cartoon style and same six official characters; preserve exact established reference designs, no substitutions or new characters. The group walks through a Finnish suburban courtyard on the way to collect a debt. Nestori is a LARGE American Bulldog on a leash. It moves extremely slowly, drags its paws, repeatedly stops to sniff the ground and lags behind. The others wait impatiently. Finnish dialogue: Pena: 'Nestori, nyt vähän vauhtia!' Make: 'Se tekee taustatyötä. Haistaa missä rahat ovat.' Keep existing character personalities and voices. Cartoon animation, not photorealistic, no extra text.",
+    "15-second vertical 9:16 scene, 720p. Same original hand-drawn Rappio Elämää cartoon world and same six official characters, preserving their established reference designs exactly. The group politely but firmly asks a debtor to repay the money owed. Show the debtor handing over the amount they can pay; do not depict threats or physical violence. Nestori, a LARGE American Bulldog on a leash, perks up when it hears food mentioned. Finnish dialogue: Riitta: 'Me tultiin hakemaan ne rahat, jotka luvattiin maksaa.' Jaska: 'No, edes jotain. Nyt saadaan ehkä koiran ruoka.' Nestori reacts eagerly to the word 'ruoka'. Clear Finnish lip-sync, comic timing, no photorealism, no extra characters or text.",
+    "15-second vertical 9:16 scene, 720p. Same original hand-drawn Rappio Elämää cartoon world and same six official characters, preserving their exact established reference designs. Outside and inside an Alepa supermarket in Finland, the group has collected enough money to buy Nestori liver casserole (maksalaatikko). Nestori is a LARGE American Bulldog on a leash; after being lazy and slow all day, it suddenly pulls eagerly towards the shop and the food. Finnish dialogue: Riitta: 'Lisää kaljaa ja tupakkaa!' Jaska: 'Ensin koiralle maksalaatikko.' Nestori gives a determined happy bark. End with Nestori happily beside the maksalaatikko package. Hand-drawn cartoon animation, no photorealism, no extra characters. Do not generate misspelled text."
+  ];
+  const select = document.getElementById("rappioSceneSelect");
+  const button = document.getElementById("loadRappioScene");
+  const status = document.getElementById("rappioLoadStatus");
+  if (button && select) button.addEventListener("click", () => {
+    const prompt = document.getElementById("klingPrompt");
+    if (!prompt) { status.textContent = "Kling-kuvauskenttää ei löytynyt."; return; }
+    prompt.value = prompts[Number(select.value)] || prompts[0];
+    document.getElementById("klingDuration").value = "15";
+    document.getElementById("klingRatio").value = "9:16";
+    document.getElementById("klingResolution").value = "720p";
+    status.textContent = "Kohtaus ladattu Kling-kuvauskenttään. Tarkista kuvaus. Generointi ei ole käynnistynyt eikä krediittejä ole käytetty.";
+    document.getElementById("klingStudio").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+})();
+</script>
+
 </body></html>
