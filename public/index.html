@@ -72,6 +72,14 @@ CHARACTERS AND SPOKEN SELF-INTRODUCTIONS — each person must visibly speak thei
 FINAL GROUP BEAT (seconds 12.5–15): all five lean toward the camera together, laughing and speaking clearly in Finnish at the same time: “TERVETULOA RAPPIOELÄMÄÄN!” End on a bold title card showing ONLY this exact text: “TERVETULOA RAPPIO ELÄMÄÄN”. Do not show “RAPPIO LIVE” on the title card. No other subtitles, slogans or text.
 
 VOICE AND PERFORMANCE: Use original Finnish comic character voices, not an imitation of any named actor or existing character. The voices should be very rough, raspy, nasal, slurred, low-energy and hilariously mumbling, with exaggerated drunken-street-comedy delivery; each voice must be distinct and each name understandable. Give them shabby, slightly torn clothing, wobbly posture, goofy gestures, clumsy dancing, playful bickering and chaotic but harmless slapstick. They are adult fictional cartoon characters; beer bottles may be present as props. Gritty, funny, spontaneous Finnish street-comedy energy, expressive faces, clear lip-sync, audible dialogue and consistent character designs. Do not omit any of the five names or the final welcome line.</textarea>
+
+  <div id="klingReferenceBox" style="margin:18px 0;padding:16px;border:1px solid #426b56;border-radius:12px;background:#0d1a13">
+    <h3 style="margin:0 0 6px">HAHMOKUVAT KLING-REFERENSSIKSI</h3>
+    <p style="color:#a9c5b3;font-size:13px;margin:0 0 12px">Lisää omat hahmokuvasi. Valitse jokaiselle kuvalle hahmo, jotta AI Video Empire osaa kertoa Klingille, kenen ulkonäköä kuvan pitää säilyttää. Enintään 10 kuvaa yhdessä videotehtävässä.</p>
+    <input id="klingReferenceFiles" type="file" accept="image/jpeg,image/png" multiple style="display:block;width:100%;padding:10px;background:#101e18;color:#fff;border:1px solid #426b56;border-radius:8px">
+    <div id="klingReferenceList" style="display:grid;gap:8px;margin-top:12px"></div>
+    <p id="klingReferenceStatus" style="font-size:12px;color:#b7d7c4;margin:8px 0 0">Ei vielä lisättyjä kuvia. JPEG tai PNG, enintään 8 Mt kuvaa kohden ja 24 Mt yhteensä.</p>
+  </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <label style="font-size:13px">Kesto
       <select id="klingDuration" style="display:block;padding:10px;background:#101e18;color:white;border:1px solid #426b56;border-radius:8px"><option value="5">5 sekuntia</option><option value="10">10 sekuntia</option><option value="15" selected>15 sekuntia</option></select>
@@ -94,6 +102,54 @@ VOICE AND PERFORMANCE: Use original Finnish comic character voices, not an imita
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const referenceFiles = [];
+  const referenceNames = ["Pena","Ritva","Make","Riitta","Jaska","Nestori","Muu referenssi"];
+  const referenceInput = $("klingReferenceFiles");
+  const referenceList = $("klingReferenceList");
+  const referenceStatus = $("klingReferenceStatus");
+  if (referenceInput) referenceInput.addEventListener("change", () => {
+    const incoming = Array.from(referenceInput.files || []);
+    referenceInput.value = "";
+    for (const file of incoming) {
+      if (referenceFiles.length >= 10) { referenceStatus.textContent = "Enintään 10 kuvaa voidaan lähettää yhdessä Kling-tehtävässä."; break; }
+      if (!["image/jpeg","image/png"].includes(file.type)) { referenceStatus.textContent = file.name + ": käytä JPEG- tai PNG-kuvaa."; continue; }
+      if (file.size > 8 * 1024 * 1024) { referenceStatus.textContent = file.name + ": tiedosto ylittää 8 Mt rajan."; continue; }
+      if (referenceFiles.reduce((sum,x)=>sum+x.file.size,0) + file.size > 24 * 1024 * 1024) { referenceStatus.textContent = "Kuvien yhteiskoko ylittää 24 Mt rajan."; break; }
+      referenceFiles.push({file, character:"Muu referenssi", data:null});
+    }
+    renderReferenceFiles();
+  });
+  function renderReferenceFiles() {
+    if (!referenceList) return;
+    referenceList.innerHTML = "";
+    referenceFiles.forEach((item,index) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;background:#13251b;border-radius:8px";
+      const name = document.createElement("span");
+      name.textContent = item.file.name;
+      name.style.cssText = "flex:1;min-width:120px;font-size:12px;color:#eafff2;overflow-wrap:anywhere";
+      const select = document.createElement("select");
+      select.style.cssText = "padding:8px;background:#101e18;color:white;border:1px solid #426b56;border-radius:8px";
+      referenceNames.forEach(label => { const option=document.createElement("option"); option.value=label; option.textContent=label; select.appendChild(option); });
+      select.value=item.character;
+      select.addEventListener("change",()=>{item.character=select.value;});
+      const remove = document.createElement("button");
+      remove.type="button"; remove.textContent="Poista"; remove.style.cssText="padding:8px 10px";
+      remove.addEventListener("click",()=>{referenceFiles.splice(index,1);renderReferenceFiles();});
+      row.append(name,select,remove); referenceList.appendChild(row);
+    });
+    const total=referenceFiles.reduce((sum,x)=>sum+x.file.size,0);
+    referenceStatus.textContent=referenceFiles.length+" kuvaa valittu · "+(total/1024/1024).toFixed(1)+" Mt. Kuvat lähetetään Klingiin vasta GENERATE-painikkeesta.";
+  }
+  async function readReferenceImages() {
+    return Promise.all(referenceFiles.map(item => new Promise((resolve,reject) => {
+      const reader=new FileReader();
+      reader.onload=()=>resolve({character:item.character,data:reader.result});
+      reader.onerror=()=>reject(new Error("Kuvan lukeminen epäonnistui: "+item.file.name));
+      reader.readAsDataURL(item.file);
+    })));
+  }
+
   const openStudio = $("openStudio");
   if (openStudio) openStudio.addEventListener("click", () => $("klingStudio").scrollIntoView({ behavior: "smooth", block: "start" }));
   let currentTaskId = "";
@@ -107,7 +163,7 @@ VOICE AND PERFORMANCE: Use original Finnish comic character voices, not an imita
     try {
       const response = await fetch("/api/kling/video", {
         method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({prompt, duration:Number($("klingDuration").value), aspect_ratio:$("klingRatio").value, resolution:$("klingResolution").value})
+        body: JSON.stringify({prompt, references: await readReferenceImages(), duration:Number($("klingDuration").value), aspect_ratio:$("klingRatio").value, resolution:$("klingResolution").value})
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Videotehtävän lähetys epäonnistui.");
