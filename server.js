@@ -120,7 +120,7 @@ app.post("/api/kling/video", async (req, res) => {
   const contents = [{ type: "prompt", text: prompt }];
   for (let i = 0; i < references.length; i++) {
     const ref = references[i] || {};
-    const match = typeof ref.data === "string" && ref.data.match(/^data:(image\\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    const match = typeof ref.data === "string" && ref.data.match(/^data:(image\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
     if (!match) return res.status(400).json({ error: "Referenssikuva "+(i+1)+" ei ole kelvollinen JPEG- tai PNG-kuva." });
     const bytes = Buffer.from(match[2], "base64");
     totalBytes += bytes.length;
@@ -129,7 +129,7 @@ app.post("/api/kling/video", async (req, res) => {
     const character = String(ref.character || "hahmo").slice(0, 40);
     const id = "Image" + (i + 1);
     contents.push({ type: "refer_image", url: ref.data, id });
-    contents[0].text += "\\n\\n@" + id + " = " + character + ": käytä tätä kuvaa tämän hahmon virallisena ulkonäköreferenssinä. Säilytä kasvot, hiukset, vaatteet, värit ja tunnistettavat yksityiskohdat. Älä sekoita hahmoa muihin.";
+    contents[0].text += "\n\n@" + id + " = " + character + ": käytä tätä kuvaa tämän hahmon virallisena ulkonäköreferenssinä. Säilytä kasvot, hiukset, vaatteet, värit ja tunnistettavat yksityiskohdat. Älä sekoita hahmoa muihin.";
   }
 
   try {
