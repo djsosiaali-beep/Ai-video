@@ -6,7 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const projects = new Map();
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "35mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const agents = [
@@ -107,22 +107,40 @@ app.post("/api/kling/video", async (req, res) => {
   const aspectRatio = String(req.body.aspect_ratio || "9:16");
   const resolution = String(req.body.resolution || "720p");
   const allowedRatios = new Set(["9:16", "16:9", "1:1", "4:3", "3:4", "21:9", "adaptive"]);
+  const references = Array.isArray(req.body.references) ? req.body.references : [];
   if (prompt.length < 10) return res.status(400).json({ error: "Kirjoita vähintään 10 merkin videokuvaus." });
   if (!Number.isInteger(duration) || duration < 3 || duration > 20) {
     return res.status(400).json({ error: "Kling 4.0 Flash tukee 3–20 sekunnin videoita." });
   }
   if (!allowedRatios.has(aspectRatio)) return res.status(400).json({ error: "Kuvasuhde ei ole tuettu." });
   if (resolution !== "720p") return res.status(400).json({ error: "Kling 4.0 Flash tukee tässä integraatiossa vain 720p-laatua." });
+  if (references.length > 10) return res.status(400).json({ error: "Kling hyväksyy enintään 10 referenssikuvaa yhdessä tehtävässä." });
+
+  let totalBytes = 0;
+  const contents = [{ type: "prompt", text: prompt }];
+  for (let i = 0; i < references.length; i++) {
+    const ref = references[i] || {};
+    const match = typeof ref.data === "string" && ref.data.match(/^data:(image\\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return res.status(400).json({ error: "Referenssikuva "+(i+1)+" ei ole kelvollinen JPEG- tai PNG-kuva." });
+    const bytes = Buffer.from(match[2], "base64");
+    totalBytes += bytes.length;
+    if (bytes.length > 8 * 1024 * 1024) return res.status(400).json({ error: "Yksittäinen referenssikuva saa olla enintään 8 Mt." });
+    if (totalBytes > 24 * 1024 * 1024) return res.status(400).json({ error: "Referenssikuvien yhteiskoko saa olla enintään 24 Mt." });
+    const character = String(ref.character || "hahmo").slice(0, 40);
+    const id = "Image" + (i + 1);
+    contents.push({ type: "refer_image", url: ref.data, id });
+    contents[0].text += "\\n\\n@" + id + " = " + character + ": käytä tätä kuvaa tämän hahmon virallisena ulkonäköreferenssinä. Säilytä kasvot, hiukset, vaatteet, värit ja tunnistettavat yksityiskohdat. Älä sekoita hahmoa muihin.";
+  }
 
   try {
-    const upstream = await fetch(KLING_BASE_URL + "/text-to-video/kling-4.0-flash", {
+    const upstream = await fetch(KLING_BASE_URL + "/omni-video/kling-4.0-flash", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + process.env.KLING_API_KEY,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        prompt,
+        contents,
         settings: { duration, resolution, aspect_ratio: aspectRatio },
         options: { watermark_info: { enabled: false } }
       })
@@ -137,7 +155,7 @@ app.post("/api/kling/video", async (req, res) => {
     res.status(202).json({
       taskId: data.data.id,
       status: data.data.status,
-      message: "Kling vastaanotti videotehtävän. Tarkista tila tehtävätunnuksella."
+      message: "Kling vastaanotti videotehtävän Omni Reference -tilassa. Mukana referenssikuvia: " + references.length
     });
   } catch (error) {
     console.error("Kling request error:", error.message);
